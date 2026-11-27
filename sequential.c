@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <float.h>
+#include <omp.h>
 
 #define MAX_STELLAR_BODIES 100000
 #define CLASSES 3
@@ -13,13 +14,6 @@ typedef struct {
     double value;
 } StellarBody;
 
-typedef struct {
-    int bins[BINS];
-    int total;
-    double min, max;
-} Stats;
-
-static const char *names[] = {"GALAXY", "STAR", "QSO"};
 static const char *labels[] = {"Negative redshift", "[0, 0.4]", "(0.4, 0.8]", "(0.8, 1.2]", "(1.2, 1.6]", "Greater than 1.6"};
 
 void count_redshifts(StellarBody *bodies, int count, char* class, int *bins){
@@ -46,11 +40,36 @@ void count_redshifts(StellarBody *bodies, int count, char* class, int *bins){
 double min_redshift(StellarBody *bodies, int count, char* class) {
     double min = DBL_MAX;
     for (int i = 0; i < count; i++) {
-        if (strcmp(bodies[i].class, class) == 0 && bodies[i].value < min && bodies[i].value >= 0) {
+        if (strcmp(bodies[i].class, class) == 0 && bodies[i].value < min) {
             min = bodies[i].value;
         }
     }
     return min;
+}
+
+double max_redshift(StellarBody *bodies, int count, char* class) {
+    double max = -DBL_MAX;
+    for (int i = 0; i < count; i++) {
+        if (strcmp(bodies[i].class, class) == 0 && bodies[i].value > max) {
+            max = bodies[i].value;
+        }
+    }
+    return max;
+}
+
+double redshift_to_velocity(double z) {
+    const double c = 299792.458;
+    return c * (((1 + z) * (1 + z) - 1) / ((1 + z) * (1 + z) + 1));
+}
+
+void print_results(char *class, int *bins, double min, double max) {
+    printf("Class: %s\n", class);
+    for (int i = 0; i < BINS; i++) {
+        printf("%s: %d\n", labels[i], bins[i]);
+    }
+    printf("Minimum Redshift: %g, Equivalent Doppler Velocity: %g km/s\n", min, redshift_to_velocity(min));
+    printf("Maximum Redshift: %g, Equivalent Doppler Velocity: %g km/s\n", max, redshift_to_velocity(max));
+    printf("---------------------------------------------------------------------------\n");
 }
 
 int main() {
@@ -94,12 +113,26 @@ int main() {
 
     printf("Read %d stellar bodies from the file.\n", count);
 
-    for (int i = 0; i < count; i++) {
-        printf("ID: %lld, Class: %s, Value: %g\n", 
-               bodies[i].id, 
-               bodies[i].class, 
-               bodies[i].value);
+    char *classes[] = {"GALAXY", "STAR", "QSO"};
+    int bins[CLASSES][BINS] = {0};
+    double min[CLASSES];
+    double max[CLASSES];
+
+    double start = omp_get_wtime();
+
+    for (int i = 0; i < CLASSES; i++) {
+        min[i] = min_redshift(bodies, count, classes[i]);
+        max[i] = max_redshift(bodies, count, classes[i]);
+        count_redshifts(bodies, count, classes[i], bins[i]);
     }
+
+    double end = omp_get_wtime();
+
+    for (int i = 0; i < CLASSES; i++) {
+        print_results(classes[i], bins[i], min[i], max[i]);
+    }
+
+    printf("Execution time: %g seconds\n", end - start);
 
     free(bodies);
     return EXIT_SUCCESS;
