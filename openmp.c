@@ -52,7 +52,7 @@ void count_redshifts(StellarBody *bodies, int count, char *class, int *bins) {
     }
 
     // wait until every thread finishes filling its private local histogram
-#pragma omp barrier
+    //#pragma omp barrier // not needed because of implicit barrier at end of for loop
 
     // merge each private histogram into the shared bins
     // thread by thread
@@ -111,7 +111,7 @@ void print_results(char *class, int *bins, double min, double max) {
 }
 
 int main() {
-  FILE *file = fopen("star_classification_test.csv", "r");
+  FILE *file = fopen("star_classification.csv", "r");
   if (file == NULL) {
     perror("Error opening file");
     return EXIT_FAILURE;

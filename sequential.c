@@ -73,7 +73,7 @@ void print_results(char *class, int *bins, double min, double max) {
 }
 
 int main() {
-    FILE *file = fopen("star_classification_test.csv", "r");
+    FILE *file = fopen("star_classification.csv", "r");
     if (file == NULL) {
         perror("Error opening file");
         return EXIT_FAILURE;
