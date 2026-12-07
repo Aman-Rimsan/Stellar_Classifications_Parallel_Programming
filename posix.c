@@ -5,9 +5,11 @@
 #include <omp.h>
 #include <pthread.h>
 
-#define MAX_STELLAR_BODIES 100000
 #define CLASSES 3
 #define BINS 6
+// Control how much of the dataset is read in. 100000 is the full dataset
+#define MAX_STELLAR_BODIES 100000
+// Control how many threads to use
 #define NUM_THREADS 4
 
 typedef struct {

@@ -4,9 +4,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define MAX_STELLAR_BODIES 100000
 #define CLASSES 3
 #define BINS 6
+// Control how much of the dataset is read in. 100000 is the full dataset
+#define MAX_STELLAR_BODIES 100000
+// Control how many threads to use
+#define NUM_THREADS 4
 
 typedef struct {
   long long id;
@@ -128,8 +131,7 @@ int main() {
   char line[256];
   int line_number = 0;
 
-  while (fgets(line, sizeof(line), file) != NULL &&
-         count < MAX_STELLAR_BODIES) {
+  while (fgets(line, sizeof(line), file) != NULL && count < MAX_STELLAR_BODIES) {
     line_number++;
 
     if (line_number == 1) {
@@ -156,6 +158,9 @@ int main() {
   int bins[CLASSES][BINS] = {0};
   double min[CLASSES];
   double max[CLASSES];
+
+  omp_set_dynamic(0);
+  omp_set_num_threads(NUM_THREADS);
 
   double start = omp_get_wtime();
 
