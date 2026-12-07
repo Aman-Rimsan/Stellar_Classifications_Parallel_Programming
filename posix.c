@@ -154,10 +154,6 @@ void print_results(char *class, int *bins, double min, double max) {
     for (int i = 0; i < BINS; i++) {
         printf("%s: %d\n", labels[i], bins[i]);
     }
-    if (min == DBL_MAX || max == -DBL_MAX) {
-        printf("No observations found.\n");
-        return;
-    }
     printf("Minimum Redshift: %g, Equivalent Doppler Velocity: %g km/s\n", min, redshift_to_velocity(min));
     printf("Maximum Redshift: %g, Equivalent Doppler Velocity: %g km/s\n", max, redshift_to_velocity(max));
     printf("---------------------------------------------------------------------------\n");
@@ -218,6 +214,11 @@ int main() {
     }
 
     double end = omp_get_wtime();
+
+    printf("Number of threads: %d\n", NUM_THREADS);
+  printf("Data set size: %d\n", MAX_STELLAR_BODIES);
+  printf("""---------------------------------------------------------------"
+         "----------------\n");
 
     for (int i = 0; i < CLASSES; i++) {
         print_results(classes[i], bins[i], min[i], max[i]);

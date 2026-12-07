@@ -54,8 +54,9 @@ void count_redshifts(StellarBody *bodies, int count, char *class, int *bins) {
       }
     }
 
-    // wait until every thread finishes filling its private local histogram
-    //#pragma omp barrier // not needed because of implicit barrier at end of for loop
+    // No explicit barrier needed here because each thread
+    // merges its private bins independently
+    // An implict barrier occurs at the end of the parallel region
 
     // merge each private histogram into the shared bins
     // thread by thread
@@ -172,6 +173,13 @@ int main() {
 
   double end = omp_get_wtime();
 
+
+  printf("Number of threads: %d\n", omp_get_max_threads());
+  printf("Data set size: %d\n", MAX_STELLAR_BODIES);
+  printf("""---------------------------------------------------------------"
+         "----------------\n");
+
+         
   for (int i = 0; i < CLASSES; i++) {
     print_results(classes[i], bins[i], min[i], max[i]);
   }

@@ -128,6 +128,11 @@ int main() {
 
     double end = omp_get_wtime();
 
+    printf("Number of threads: 1\n");
+  printf("Data set size: %d\n", MAX_STELLAR_BODIES);
+  printf("""---------------------------------------------------------------"
+         "----------------\n");
+
     for (int i = 0; i < CLASSES; i++) {
         print_results(classes[i], bins[i], min[i], max[i]);
     }
