@@ -185,14 +185,6 @@ All execution times are measured in milliseconds (ms).
 | OpenMP | 3.00 ms | 1.73× | 42.31% |
 | POSIX Threads | 4.60 ms | 1.13× | 11.54% |
 
-### Average Execution Time
-
-Lower execution time indicates better performance.
-
-    Sequential     ████████████████████  5.20 ms
-    OpenMP         ████████████          3.00 ms
-    POSIX Threads  ██████████████████    4.60 ms
-
 ### Speedup Calculation
 
 Speedup is calculated as:
